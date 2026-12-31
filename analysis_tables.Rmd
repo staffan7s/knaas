@@ -1,0 +1,151 @@
+```{r tablesoneway}
+# Preparation of tables
+
+tVAR21 <- pfpz %>%
+  tabyl(Gender_woman1_man2_other3_prefernottell4) %>%
+  adorn_totals("row") %>%
+  adorn_pct_formatting()
+
+#-# Eller: adorn_pct_formatting(rounding = "half_up", digits = 1)
+
+#-# Tar bort tomma länder, sorterar efter namn på land
+
+txVAR23_country_all <- pfpz %>%
+  mutate(xVAR23_country_all_Sw31_Spain30 = as.character(xVAR23_country_all_Sw31_Spain30)) %>%
+  tabyl(xVAR23_country_all_Sw31_Spain30) %>%
+  filter(n > 0) %>%
+  adorn_totals("row") %>%
+  adorn_pct_formatting()
+
+
+tVAR24 <- pfpz %>%
+  tabyl(Currprofrole_GPspecialist1_ST2_other3) %>%
+  adorn_totals("row") %>%
+  adorn_pct_formatting()
+
+
+tVAR24_1 <- pfpz %>%
+  tabyl(Currprofrole_ST_specify) %>%
+  adorn_totals("row") %>%
+  adorn_pct_formatting()
+
+
+tVAR24_2 <- pfpz %>%
+  tabyl(Currprofrole_other_specify) %>%
+  adorn_totals("row") %>%
+  adorn_pct_formatting()
+
+txVAR27 <- pfpz %>%
+  tabyl(xSetting_Primpractice_PC1_nursinghome2_amb3_hosp4_oth5) %>%
+  adorn_totals("row") %>%
+  adorn_pct_formatting()
+
+tVAR28 <- pfpz %>%
+  tabyl(LocationPCpractice_urban1_suburb2_rural3) %>%
+  adorn_totals("row") %>%
+  adorn_pct_formatting()
+
+tVAR29 <- pfpz %>%
+  tabyl(PatientsperPCworkday_110blir1_11202_21303_31404_41fler5) %>%
+  adorn_totals("row") %>%
+  adorn_pct_formatting()
+
+tVAR30 <- pfpz %>%
+  tabyl(Proportion65plusPastyear_0blir1_1252_26503_51754_751005) %>%
+  adorn_totals("row") %>%
+  adorn_pct_formatting()
+
+
+# Sektion 2
+# Bekantanskap med de olika instrumenten kan med fördel vara i samma tabell
+#-# Blir automatiskt sorterad i bokstavsordning
+
+tVAR02 <- pfpz %>%
+  select(Beers_familiar_1.5, STOPP_familiar_1.5, START_familiar_1.5, NORGEP_familiar_1.5, EU7PIM_familiar_1.5, Laroche_familiar_1.5, FORTA_familiar_1.5, PRISCUS_familiar_1.5, TIME_familiar_1.5, Swedish_familiar_1.5, Other_familiar_1.5) %>%
+  set_names("Beers criteria", "STOPP criteria", "START criteria", "NORGEP criteria", "EU(7)-PIM", "Laroche list", "FORTA", "PRISCUS list", "TIME criteria", "Swedish set", "Other") %>%
+  pivot_longer(everything(), names_to = "tool", values_to = "familiarity") %>%
+  tabyl(tool, familiarity) %>%
+  adorn_percentages("row") %>%
+  adorn_totals("col") %>%
+  adorn_pct_formatting() %>%
+  adorn_ns()
+
+tVAR04 <- pfpz %>%
+  tabyl(EMR_yes1) %>%
+  adorn_totals("row") %>%
+  adorn_pct_formatting()
+
+tVAR05 <- pfpz %>%
+  tabyl(AnytoolintegrMER_fully1_partly2_notool3_dontknow4) %>%
+  adorn_totals("row") %>%
+  adorn_pct_formatting()
+
+
+# Sektion 3
+# Även dessa i samma tabell
+
+
+tVAR06 <- pfpz %>%
+  select(AwarePIP_popupalertsEMR_yes1_no2, AwarePIP_alertsavailableNOTpopup_yes1_no2, AwarePIP_noteswarningsinEMR_yes1_no2) %>%
+  set_names("Pop-up alerts (notification windows) within EMR", "Alerts available in EMR but not popping up", "Notes or warnings documented in EMR") %>%
+  pivot_longer(everything(), names_to = "type", values_to = "reply") %>%
+  tabyl(type, reply) %>%
+  adorn_percentages("row") %>%
+  adorn_totals("col") %>%
+  adorn_pct_formatting() %>%
+  adorn_ns()
+
+tVAR12 <- pfpz %>%
+  tabyl(AccessEntTool_EMRFintegr1_EMRPintegr2_app3_print4_onl5_mem6_oth7) %>%
+  adorn_totals("row") %>%
+  adorn_pct_formatting()
+
+
+# Sektion 5
+
+tVAR18 <- pfpz %>%
+  tabyl(EducOutreachLastyearWorkplace_reg1_occ2_never3_dontknow4) %>%
+  adorn_totals("row") %>%
+  adorn_pct_formatting()
+
+tVAR19 <- pfpz %>%
+  tabyl(AdmfollowupAuditLastyearWorkplace_reg1_occ2_never3_dontknow4) %>%
+  adorn_totals("row") %>%
+  adorn_pct_formatting()
+
+tVAR20 <- pfpz %>%
+  tabyl(PayforPerformanceLastyearWorkplace_reg1_occ2_never3_dontknow4) %>%
+  adorn_totals("row") %>%
+  adorn_pct_formatting()
+
+
+```
+
+```{r tablestwoway}
+
+tVAR18_VAR19 <- pfpz %>%
+  tabyl(EducOutreachLastyearWorkplace_reg1_occ2_never3_dontknow4, AdmfollowupAuditLastyearWorkplace_reg1_occ2_never3_dontknow4) %>% adorn_totals(c("row", "col"))
+
+## Enklare yes/no med "don't know" som NA.
+## Använder spalt-% enligt Altman sid 264
+## Redovisar antal NA här också
+
+tVAR18bin_VAR19bin <- pfpz %>%
+  tabyl(EducOutreachLastyearWorkplace_reg1_occ2_never3_dontknow4.bin, AdmfollowupAuditLastyearWorkplace_reg1_occ2_never3_dontknow4.bin, show_na = FALSE) %>%
+  adorn_totals(c("row", "col")) %>%
+  adorn_percentages("col") %>%
+  adorn_pct_formatting(digits = 1) %>%
+  adorn_ns(position = "front")
+
+nval_tVAR18bin_VAR19bin <- pfpz %>%
+  filter(!is.na(EducOutreachLastyearWorkplace_reg1_occ2_never3_dontknow4.bin), !is.na(AdmfollowupAuditLastyearWorkplace_reg1_occ2_never3_dontknow4.bin)) %>%
+  nrow()
+
+
+## Vad är vettig %-sats? Att slå ihop alla nedåt verkar inte så rimligt.
+
+
+tVAR20_VAR21 <- pfpz %>%
+  tabyl(PayforPerformanceLastyearWorkplace_reg1_occ2_never3_dontknow4, Gender_woman1_man2_other3_prefernottell4) %>% adorn_totals(c("row", "col"))
+
+```
